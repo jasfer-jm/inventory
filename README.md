@@ -1,58 +1,63 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Inventory — Secure Laravel Inventory System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Group project: lightweight inventory system built with **Laravel + Breeze (Blade)**, hardened (Blue Team)
+and penetration-tested against peer systems (Red Team).
 
-## About Laravel
+## Features
+- Roles: **Admin** and **Standard User** (register / login)
+- CRUD: users manage **their own** items, admins manage **all** items
+- Attack surfaces: **search/filter bar** (items list) and **file upload** (item attachment)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Seeded test accounts
+| Role  | Email                  | Password         |
+|-------|------------------------|------------------|
+| Admin | admin@inventory.test   | Admin@12345678   |
+| User  | user1@inventory.test   | User1@12345678   |
+| User  | user2@inventory.test   | User2@12345678   |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Local setup
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repo-url> inventory && cd inventory
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+npm install && npm run build
+php artisan serve        # or open http://inventory.test with Laravel Herd
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Run tests
+```bash
+php artisan test --filter="PasswordPolicyTest|AccessControlTest|InputSecurityTest"
+```
 
-## Contributing
+## Security controls (Blue Team checklist)
+| Requirement | Implementation | File |
+|---|---|---|
+| Strong passwords | min 12, mixed case, numbers, symbols (+ breached check in production) | `app/Providers/AppServiceProvider.php` |
+| RBAC | `role:admin` middleware on `/admin` | `app/Http/Middleware/EnsureRole.php`, `bootstrap/app.php`, `routes/web.php` |
+| Ownership / IDOR | `ItemPolicy` + `Gate::authorize()` in every item action, query scoped to owner | `app/Policies/ItemPolicy.php`, `ItemController.php` |
+| No mass-assigned role | `role`, `user_id`, `attachment_*` not in `$fillable` | `app/Models/*.php` |
+| SQL injection | Eloquent parameter binding, validated `q`, LIKE wildcards escaped | `ItemController@index` |
+| XSS | Blade `{{ }}` escaping only, CSP header | views, `SecurityHeaders.php` |
+| CSRF | `@csrf` on all forms (VerifyCsrfToken is on by default) | views |
+| Login rate limit | 5 attempts / minute per email+IP (Breeze `LoginRequest`) + `throttle:60,1` on app routes | Breeze, `routes/web.php` |
+| File upload | whitelist jpg/png/pdf, MIME check, 2 MB max, random name, private disk, authorized download only | `ItemRequest.php`, `ItemController@attachment` |
+| Debug off | `APP_DEBUG=false` | `.env.production.example` |
+| Security logging | failed logins, lockouts, 403/419/429, rejected uploads, suspicious input | `app/Support/SecurityLog.php`, `app/Listeners/*` |
+| Security headers | X-Frame-Options, nosniff, CSP, HSTS, Referrer-Policy | `SecurityHeaders.php` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Security log files: `storage/logs/security-YYYY-MM-DD.log` (also visible to admins in `/admin`).
 
-## Code of Conduct
+## Team
+| Member | Responsibility |
+|---|---|
+| Jasfer Medillo | Database: migrations, models, seeders |
+| Rhea Jean Valdez | Password policy, security logging, login listeners |
+| John Pritz Gomez | RBAC middleware, ItemPolicy, security headers, admin controller |
+| Adrian Carl Castro | Item controller, validation, secure upload, routes |
+| Andrei Nexiel Martel | Views/UI, documentation, VAPT & patch-log templates |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Reports
+- `docs/VAPT_REPORT_TEMPLATE.md`
+- `docs/DEFENSE_PATCH_LOG_TEMPLATE.md`
