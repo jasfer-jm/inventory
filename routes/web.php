@@ -5,7 +5,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Landing page (dark gradient, Sign in / Sign up)
+// Landing page (green/black, Sign in / Sign up)
 Route::view('/', 'welcome')->name('home');
 
 // Breeze redirects here after login
