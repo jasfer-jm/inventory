@@ -5,7 +5,8 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login');
+// Landing page (dark gradient, Sign in / Sign up)
+Route::view('/', 'welcome')->name('home');
 
 // Breeze redirects here after login
 Route::redirect('/dashboard', '/items')->middleware('auth')->name('dashboard');
