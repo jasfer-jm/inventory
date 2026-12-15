@@ -1,12 +1,12 @@
 <style>
 :root{
-    --bg:#050806; --surface:#0d130f; --surface2:#131c16; --border:#1e2b22;
+    --bg:#0a0d0b; --surface:#101512; --surface2:#151b17; --border:#222d26;
     --text:#e8f1ea; --soft:#b3c4b8; --muted:#7f9686;
     --accent:#22c55e; --accent2:#16a34a; --ink:#04130a;
 }
 html{color-scheme:dark}
 body{font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
-.app-bg{background:radial-gradient(60% 38% at 50% -8%,rgba(34,197,94,.15),transparent 70%),var(--bg)}
+.app-bg{background:var(--bg)}
 .app-header{background:var(--surface);border-bottom:1px solid var(--border)}
 .app-footer{padding:28px 16px;text-align:center;font-size:12px;color:var(--muted)}
 ::placeholder{color:#5d7364!important}
@@ -22,7 +22,7 @@ body{font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto
 .text-gray-500,.text-gray-400{color:var(--muted)!important}
 .hover\:text-gray-900:hover,.hover\:text-gray-700:hover,.dark\:hover\:text-gray-100:hover,.dark\:hover\:text-gray-300:hover,.hover\:text-gray-500:hover{color:var(--accent)!important}
 .border-gray-100,.border-gray-200,.border-gray-300,.dark\:border-gray-700,.dark\:border-gray-600,.divide-gray-200>*{border-color:var(--border)!important}
-.shadow,.shadow-sm,.shadow-md{box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+.shadow,.shadow-sm,.shadow-md{box-shadow:none!important}
 .sm\:rounded-lg{border:1px solid var(--border);border-radius:14px!important}
 
 /* accent (indigo -> green) */
