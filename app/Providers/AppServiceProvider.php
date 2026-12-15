@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -14,6 +15,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this- {
+            URL::forceScheme('https');
+        }
         // Strong password policy used by registration AND password change
         // (Breeze calls Password::defaults()).
         Password::defaults(function () {
