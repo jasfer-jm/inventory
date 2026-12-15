@@ -1,6 +1,8 @@
 FROM richarvey/nginx-php-fpm:3.1.6
 
 COPY . .
+RUN rm -f .env && composer install --no-dev --optimize-autoloader
+RUN chmod -R 775 storage bootstrap/cache && sed -i 's/\r$//' scripts/00-laravel-deploy.sh && chmod +x scripts/00-laravel-deploy.sh
 
 # Image config
 ENV SKIP_COMPOSER 1
